@@ -17,7 +17,7 @@ export default function RootLayout({ children }) {
     <html lang="en">
       <head>
         <link rel="icon" href="/logo.svg" type="image/svg+xml" />
-<script src="https://www.affiliatetrack.app/js/script.js" defer data-website-id="0Whgt_76eW_pA5YlDplG6" data-domain="www.london-onlyfans.com"></script>
+        <script defer data-site="98934f8155ba" src="https://stats.cheapwebanalytics.com/script.js"></script>
       </head>
       <body className="bg-zinc-100">
         <Navbar />
