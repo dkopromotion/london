@@ -1,10 +1,7 @@
 # *
 User-agent: *
 Allow: /
-
-# Block Internet Archive
-User-agent: ia_archiver
-Disallow: /
+Disallow: /api/
 
 # Host
 Host: https://www.london-onlyfans.com

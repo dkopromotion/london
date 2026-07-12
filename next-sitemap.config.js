@@ -5,4 +5,10 @@ module.exports = {
   changefreq: 'daily',
   priority: 0.7,
   autoLastmod: true,
+  exclude: ['/api/*'],
+  robotsTxtOptions: {
+    policies: [
+      { userAgent: '*', allow: '/', disallow: ['/api/'] }
+    ]
+  }
 };

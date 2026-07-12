@@ -4,7 +4,14 @@ const year = now.getFullYear() // ex: 2025
 
 export const info = {
   code: 'uk',
-  displayName: 'uk',
+  displayName: 'London',
+  siteUrl: 'https://www.london-onlyfans.com',
+  lang: 'en',
+  locale: 'en_GB',
+  dbCountry: 'United Kingdom',
+  dbCity: 'London',
+  websiteId: 'london',
+  pageLabel: 'Page',
   pageHeading: 'Directory of London OnlyFans Models',
   pageText:
     'Discover the complete list of all OnlyFans creators from London today. london onlyfans models',
@@ -21,7 +28,7 @@ export const info = {
 
 // META-DATA FOR FREE ACCOUNTS
 export function getFreeMeta() {
-  const title = `Free London OnlyFans Accounts (Updated ${month} ${year})`
+  const title = `Free London OnlyFans Models – Top Free Creators (Updated ${month} ${year})`
   const description = `The complete list of all free OnlyFans accounts and models originating from London.`
   return {
     title,
