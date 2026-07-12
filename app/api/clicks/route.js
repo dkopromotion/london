@@ -1,11 +1,46 @@
 import { NextResponse } from 'next/server'
 import clientPromise from '@/lib/mongodb'
+import { getControllerBase } from '@/lib/fleetAds'
 import { info } from '@/utils/info'
 
 export const runtime = 'nodejs'
 
 function getDateKey() {
   return new Date().toISOString().slice(0, 10)
+}
+
+// Forward the click to the fleet controller (topcreatordb) so TopCreatorPPC
+// campaign clicks are billed centrally. Requires this site to be registered in
+// the controller's trustedClickForwarders collection with the same secret.
+// Best-effort: local recording never depends on it.
+async function forwardClickToController(payload) {
+  const secret = process.env.FLEET_CLICK_SECRET || ''
+  if (!secret) return
+
+  try {
+    await fetch(`${getControllerBase()}/api/clicks`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-otsp-controller-secret': secret
+      },
+      body: JSON.stringify({
+        title: payload?.title || '',
+        campaignId: payload?.campaignId || '',
+        ownerUserId: payload?.ownerUserId || '',
+        provider: payload?.provider || '',
+        kind: payload?.kind || '',
+        pagePath: payload?.pagePath || '',
+        pageUrl: payload?.pageUrl || '',
+        referrer: payload?.referrer || '',
+        siteUrl: info.siteUrl,
+        website: info.websiteId
+      }),
+      signal: AbortSignal.timeout(4000)
+    })
+  } catch {
+    // Controller unreachable — the local click record below still counts.
+  }
 }
 
 export async function POST(request) {
@@ -22,6 +57,8 @@ export async function POST(request) {
   if (!title) {
     return NextResponse.json({ error: 'Missing ad title' }, { status: 400 })
   }
+
+  const forwardPromise = forwardClickToController(payload)
 
   const client = await clientPromise
   const db = client.db(process.env.MONGODB_DB)
@@ -74,6 +111,8 @@ export async function POST(request) {
       { upsert: true }
     )
   }
+
+  await forwardPromise
 
   return NextResponse.json({ ok: true })
 }

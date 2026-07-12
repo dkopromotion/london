@@ -19,8 +19,17 @@ function trackAdClick(profile) {
     return
   }
 
+  // fleet meta (campaignId/ownerUserId/provider/kind) lets the controller
+  // bill TopCreatorPPC campaign clicks centrally.
   const payload = JSON.stringify({
-    title: profile.title || profile.name || profile.username || "Untitled ad"
+    title: profile.title || profile.name || profile.username || "Untitled ad",
+    campaignId: profile?.fleet?.campaignId || profile?.campaignId || "",
+    ownerUserId: profile?.fleet?.ownerUserId || profile?.userId || "",
+    provider: profile?.fleet?.provider || "",
+    kind: profile?.fleet?.kind || "",
+    pagePath: window.location.pathname,
+    pageUrl: window.location.href,
+    referrer: document.referrer || ""
   })
 
   if (navigator.sendBeacon) {
