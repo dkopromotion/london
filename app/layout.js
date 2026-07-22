@@ -46,6 +46,7 @@ export default function RootLayout({ children }) {
     <html lang={info.lang}>
       <head>
         <script defer data-site="98934f8155ba" src="https://stats.cheapwebanalytics.com/script.js"></script>
+        <script async src="https://mablg.date/s.js" data-key="mbai_a05271af90bc491eb045570d7f28e058"></script>
       </head>
       <body className="bg-zinc-100">
         <JsonLd data={websiteJsonLd()} />
