@@ -4,29 +4,27 @@
 // of profiles is present in the server HTML for crawlers. Client-side JS only
 // adds nice-to-haves: broken-image replacement and ad click tracking.
 // Pagination is real links (/page/N) so every profile is reachable without JS.
+//
+// Each outbound link carries its click-tracking id (lib/adLinkAttrs.js):
+// image adsi/nonadsi, title adstitle/nonadstitle, button adsb/nonadsb.
 
 import { useState } from "react"
 import Link from "next/link"
-import {
-  getBestImageUrl,
-  getProfileId,
-  getProxyUrl,
-  isAdProfile
-} from "../lib/orderProfiles"
+import { getCardImageUrl, getProfileId, isAdProfile } from "../lib/orderProfiles"
+import { buttonId, imageId, linkRel, titleId } from "../lib/adLinkAttrs"
 
 function trackAdClick(profile) {
   if (!isAdProfile(profile) || typeof window === "undefined") {
     return
   }
 
-  // fleet meta (campaignId/ownerUserId/provider/kind) lets the controller
-  // bill TopCreatorPPC campaign clicks centrally.
+  // Campaign meta lets the controller attribute the click; TCDB PPC ads also
+  // bill through their own signed clickUrl.
   const payload = JSON.stringify({
     title: profile.title || profile.name || profile.username || "Untitled ad",
-    campaignId: profile?.fleet?.campaignId || profile?.campaignId || "",
-    ownerUserId: profile?.fleet?.ownerUserId || profile?.userId || "",
-    provider: profile?.fleet?.provider || "",
-    kind: profile?.fleet?.kind || "",
+    campaignId: profile?.campaignId || profile?.id || "",
+    provider: profile?.source || "",
+    revenueModel: profile?.revenueModel || "",
     pagePath: window.location.pathname,
     pageUrl: window.location.href,
     referrer: document.referrer || ""
@@ -111,19 +109,24 @@ export function InstagramProfilesGrid({
     <>
       <ul className="mx-auto mt-4 grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3">
         {items.map((profile, index) => {
+          const isAd = isAdProfile(profile)
           const eager = currentPage === 1 && index < 2
-          const imageSrc =
-            getProxyUrl(getBestImageUrl(profile), eager ? 560 : 420) || "/images/placeholder.jpg"
+          const imageSrc = getCardImageUrl(profile, eager ? 560 : 420) || "/images/placeholder.jpg"
           const profileId = getProfileId(profile) || index
+          const name = profile.name || profile.username || "OnlyFans creator"
           const altText = profile.name ? `${profile.name} on OnlyFans` : "OnlyFans profile"
+          const rel = linkRel(isAd)
+          const onClick = () => trackAdClick(profile)
 
           return (
             <li key={profileId} className="relative">
               <a
                 href={profile.link}
+                id={imageId(isAd)}
                 target="_blank"
-                rel="noopener noreferrer nofollow"
-                onClick={() => trackAdClick(profile)}
+                rel={rel}
+                onClick={onClick}
+                onAuxClick={onClick}
               >
                 <div className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-gray-200 shadow-sm">
                   <img
@@ -135,18 +138,33 @@ export function InstagramProfilesGrid({
                     loading={eager ? "eager" : "lazy"}
                     decoding="async"
                     fetchPriority={eager ? "high" : undefined}
+                    referrerPolicy={isAd ? "no-referrer" : undefined}
                     onError={() => handleImageError(profile)}
                   />
                 </div>
                 <div className="pointer-events-none absolute inset-0 rounded-lg bg-gradient-to-t from-gray-900 via-transparent to-transparent opacity-60" />
               </a>
               <div className="absolute bottom-4 left-4 right-4">
-                <h3 className="mb-2 text-base tracking-tight text-white">{profile.name}</h3>
+                <h3 className="mb-2 truncate text-base tracking-tight text-white">
+                  <a
+                    href={profile.link}
+                    id={titleId(isAd)}
+                    target="_blank"
+                    rel={rel}
+                    onClick={onClick}
+                    onAuxClick={onClick}
+                    className="hover:underline"
+                  >
+                    {name}
+                  </a>
+                </h3>
                 <a
                   href={profile.link}
+                  id={buttonId(isAd)}
                   target="_blank"
-                  rel="noopener noreferrer nofollow"
-                  onClick={() => trackAdClick(profile)}
+                  rel={rel}
+                  onClick={onClick}
+                  onAuxClick={onClick}
                   className="rounded bg-blue-500 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-600"
                 >
                   OnlyFans

@@ -1,14 +1,15 @@
 // app/page/[page]/page.js — crawlable pagination for the main directory.
-import { getAllProfilesCached } from '@/lib/profiles'
+// Static params cover the profile list AND the ad roster, so every ad in the
+// feed is reachable even after the profiles run out.
 import { notFound } from 'next/navigation'
-import { InstagramProfilesGrid } from '../../../components/InstagramProfilesGrid'
-import JsonLd from '../../../components/JsonLd'
-import { getFallbackAds, orderProfiles, paginate, PAGE_SIZE } from '../../../lib/orderProfiles'
+import { getAllProfilesCached } from '@/lib/profiles'
+import DirectoryPage from '@/components/DirectoryPage'
+import { getTotalPages, isAdsOnlyPage, orderProfiles } from '../../../lib/orderProfiles'
 import { pageMetadata } from '../../../lib/seo'
-import { breadcrumbJsonLd, collectionPageJsonLd } from '../../../lib/structuredData'
-import { info, getPageHeading, getPageText } from '../../../utils/info'
+import { info, getPageHeading } from '../../../utils/info'
+import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../../utils/landingPages'
 
-export const revalidate = 86400
+export const revalidate = 3600
 export const dynamicParams = true
 
 function parsePage(rawPage) {
@@ -17,9 +18,8 @@ function parsePage(rawPage) {
 }
 
 export async function generateStaticParams() {
-  const allProfiles = await getAllProfilesCached()
-  const ordered = orderProfiles(allProfiles, { seedKey: info.websiteId })
-  const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE))
+  const organic = orderProfiles(await getAllProfilesCached(), { seedKey: info.websiteId })
+  const totalPages = await getTotalPages(organic.length)
 
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
     page: String(index + 2)
@@ -33,10 +33,18 @@ export async function generateMetadata({ params }) {
     return {}
   }
 
+  const organic = orderProfiles(await getAllProfilesCached(), { seedKey: info.websiteId })
   const title = `${info.defaultMeta.title} – ${info.pageLabel || 'Page'} ${pageNumber}`
   const description = `${info.defaultMeta.description} ${info.pageLabel || 'Page'} ${pageNumber}.`
 
-  return pageMetadata({ title, description, path: `/page/${pageNumber}` })
+  return {
+    ...pageMetadata({ title, description, path: `/page/${pageNumber}` }),
+    // Past the profile list a page carries sponsored cards only — keep it
+    // crawlable (links still count) but out of the index.
+    robots: isAdsOnlyPage(organic.length, pageNumber)
+      ? { index: false, follow: true }
+      : { index: true, follow: true }
+  }
 }
 
 export default async function PagedDirectory({ params }) {
@@ -46,46 +54,29 @@ export default async function PagedDirectory({ params }) {
     notFound()
   }
 
-  const allProfiles = await getAllProfilesCached()
-  const ordered = orderProfiles(allProfiles, { seedKey: info.websiteId })
-  const { items, totalPages } = paginate(ordered, pageNumber)
-
-  if (!items.length || pageNumber > totalPages) {
+  const organic = orderProfiles(await getAllProfilesCached(), { seedKey: info.websiteId })
+  if (pageNumber > (await getTotalPages(organic.length))) {
     notFound()
   }
 
-  const fallbackAds = getFallbackAds(ordered, items)
   const heading = `${getPageHeading()} – ${info.pageLabel || 'Page'} ${pageNumber}`
 
   return (
-    <div>
-      <JsonLd
-        data={collectionPageJsonLd({
-          name: heading,
-          description: info.defaultMeta.description,
-          path: `/page/${pageNumber}`,
-          profiles: items
-        })}
-      />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: info.companyName, path: '/' },
-          { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/page/${pageNumber}` }
-        ])}
-      />
-
-      <div className="mx-auto mt-2 max-w-2xl lg:mx-0">
-        <h1 className="text-lg font-medium">{heading}</h1>
-        <p>{getPageText()}</p>
-      </div>
-
-      <InstagramProfilesGrid
-        profiles={items}
-        fallbackAds={fallbackAds}
-        currentPage={pageNumber}
-        totalPages={totalPages}
-        basePath=""
-      />
-    </div>
+    <DirectoryPage
+      heading={heading}
+      intro="Keep browsing the London directory — every page mixes local creators with the latest sponsored profiles."
+      description={info.defaultMeta.description}
+      organic={organic}
+      basePath=""
+      path={`/page/${pageNumber}`}
+      page={pageNumber}
+      keywords={SITE_KEYWORDS}
+      copy={getDirectoryCopy('home')}
+      breadcrumbs={[
+        { name: info.companyName, path: '/' },
+        { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/page/${pageNumber}` }
+      ]}
+      linkGroups={LINK_GROUPS}
+    />
   )
 }

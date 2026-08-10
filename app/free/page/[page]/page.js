@@ -1,15 +1,16 @@
 // app/free/page/[page]/page.js — crawlable pagination for the free directory.
 import { notFound } from 'next/navigation'
 import { getFreeProfilesCached } from '@/lib/profiles'
-import { InstagramProfilesGrid } from '@/components/InstagramProfilesGrid'
-import JsonLd from '../../../../components/JsonLd'
-import { getFallbackAds, orderProfiles, paginate, PAGE_SIZE } from '../../../../lib/orderProfiles'
+import DirectoryPage from '@/components/DirectoryPage'
+import { getTotalPages, isAdsOnlyPage, orderProfiles } from '../../../../lib/orderProfiles'
 import { pageMetadata } from '../../../../lib/seo'
-import { breadcrumbJsonLd, collectionPageJsonLd } from '../../../../lib/structuredData'
 import { getFreeMeta, getFreePageHeading, getFreePageText, info } from '../../../../utils/info'
+import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../../../utils/landingPages'
 
-export const revalidate = 86400
+export const revalidate = 3600
 export const dynamicParams = true
+
+const FREE_SEED = `${info.websiteId}-free`
 
 function parsePage(rawPage) {
   const pageNumber = Number(rawPage)
@@ -17,9 +18,8 @@ function parsePage(rawPage) {
 }
 
 export async function generateStaticParams() {
-  const allProfiles = await getFreeProfilesCached()
-  const ordered = orderProfiles(allProfiles, { seedKey: `${info.websiteId}-free` })
-  const totalPages = Math.max(1, Math.ceil(ordered.length / PAGE_SIZE))
+  const organic = orderProfiles(await getFreeProfilesCached(), { seedKey: FREE_SEED })
+  const totalPages = await getTotalPages(organic.length)
 
   return Array.from({ length: Math.max(0, totalPages - 1) }, (_, index) => ({
     page: String(index + 2)
@@ -33,10 +33,16 @@ export async function generateMetadata({ params }) {
     return {}
   }
 
+  const organic = orderProfiles(await getFreeProfilesCached(), { seedKey: FREE_SEED })
   const meta = getFreeMeta()
   const title = `${meta.title} – ${info.pageLabel || 'Page'} ${pageNumber}`
 
-  return pageMetadata({ title, description: meta.description, path: `/free/page/${pageNumber}` })
+  return {
+    ...pageMetadata({ title, description: meta.description, path: `/free/page/${pageNumber}` }),
+    robots: isAdsOnlyPage(organic.length, pageNumber)
+      ? { index: false, follow: true }
+      : { index: true, follow: true }
+  }
 }
 
 export default async function PagedFreeDirectory({ params }) {
@@ -46,47 +52,30 @@ export default async function PagedFreeDirectory({ params }) {
     notFound()
   }
 
-  const allProfiles = await getFreeProfilesCached()
-  const ordered = orderProfiles(allProfiles, { seedKey: `${info.websiteId}-free` })
-  const { items, totalPages } = paginate(ordered, pageNumber)
-
-  if (!items.length || pageNumber > totalPages) {
+  const organic = orderProfiles(await getFreeProfilesCached(), { seedKey: FREE_SEED })
+  if (pageNumber > (await getTotalPages(organic.length))) {
     notFound()
   }
 
-  const fallbackAds = getFallbackAds(ordered, items)
   const heading = `${getFreePageHeading().trim()} – ${info.pageLabel || 'Page'} ${pageNumber}`
 
   return (
-    <div>
-      <JsonLd
-        data={collectionPageJsonLd({
-          name: heading,
-          description: getFreeMeta().description,
-          path: `/free/page/${pageNumber}`,
-          profiles: items
-        })}
-      />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: info.companyName, path: '/' },
-          { name: getFreePageHeading().trim(), path: '/free' },
-          { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/free/page/${pageNumber}` }
-        ])}
-      />
-
-      <div className="mx-auto mt-2 max-w-2xl lg:mx-0">
-        <h1 className="text-lg font-medium">{heading}</h1>
-        <p>{getFreePageText()}</p>
-      </div>
-
-      <InstagramProfilesGrid
-        profiles={items}
-        fallbackAds={fallbackAds}
-        currentPage={pageNumber}
-        totalPages={totalPages}
-        basePath="/free"
-      />
-    </div>
+    <DirectoryPage
+      heading={heading}
+      intro={getFreePageText()}
+      description={getFreeMeta().description}
+      organic={organic}
+      basePath="/free"
+      path={`/free/page/${pageNumber}`}
+      page={pageNumber}
+      keywords={['free', ...SITE_KEYWORDS]}
+      copy={getDirectoryCopy('free')}
+      breadcrumbs={[
+        { name: info.companyName, path: '/' },
+        { name: getFreePageHeading().trim(), path: '/free' },
+        { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/free/page/${pageNumber}` }
+      ]}
+      linkGroups={LINK_GROUPS}
+    />
   )
 }

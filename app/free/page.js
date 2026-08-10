@@ -1,60 +1,43 @@
-// app/free/page.js
+// app/free/page.js — creators with a free subscription, page 1.
 import { notFound } from 'next/navigation'
 import { getFreeProfilesCached } from '@/lib/profiles'
-import { InstagramProfilesGrid } from '@/components/InstagramProfilesGrid'
-import JsonLd from '../../components/JsonLd'
-import { getFallbackAds, orderProfiles, paginate } from '../../lib/orderProfiles'
+import DirectoryPage from '@/components/DirectoryPage'
+import { orderProfiles } from '../../lib/orderProfiles'
 import { pageMetadata } from '../../lib/seo'
-import { breadcrumbJsonLd, collectionPageJsonLd } from '../../lib/structuredData'
 import { getFreeMeta, getFreePageHeading, getFreePageText, info } from '../../utils/info'
+import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../utils/landingPages'
 
-export const revalidate = 86400
+export const revalidate = 3600
+
+export const FREE_SEED = `${info.websiteId}-free`
 
 export async function generateMetadata() {
   const meta = getFreeMeta()
   return pageMetadata({ title: meta.title, description: meta.description, path: '/free' })
 }
 
-export default async function CountryFreePage() {
-  const allProfiles = await getFreeProfilesCached()
-  const ordered = orderProfiles(allProfiles, { seedKey: `${info.websiteId}-free` })
-  if (!ordered.length) {
+export default async function FreeDirectory() {
+  const organic = orderProfiles(await getFreeProfilesCached(), { seedKey: FREE_SEED })
+  if (!organic.length) {
     notFound()
   }
 
-  const { items, totalPages } = paginate(ordered, 1)
-  const fallbackAds = getFallbackAds(ordered, items)
-  const meta = getFreeMeta()
-
   return (
-    <div>
-      <JsonLd
-        data={collectionPageJsonLd({
-          name: meta.title,
-          description: meta.description,
-          path: '/free',
-          profiles: items
-        })}
-      />
-      <JsonLd
-        data={breadcrumbJsonLd([
-          { name: info.companyName, path: '/' },
-          { name: getFreePageHeading().trim(), path: '/free' }
-        ])}
-      />
-
-      <div className="mx-auto mt-2 max-w-2xl lg:mx-0">
-        <h1 className="text-lg font-medium">{getFreePageHeading()}</h1>
-        <p>{getFreePageText()}</p>
-      </div>
-
-      <InstagramProfilesGrid
-        profiles={items}
-        fallbackAds={fallbackAds}
-        currentPage={1}
-        totalPages={totalPages}
-        basePath="/free"
-      />
-    </div>
+    <DirectoryPage
+      heading={getFreePageHeading().trim()}
+      intro={getFreePageText()}
+      description={getFreeMeta().description}
+      organic={organic}
+      basePath="/free"
+      path="/free"
+      page={1}
+      keywords={['free', ...SITE_KEYWORDS]}
+      copy={getDirectoryCopy('free')}
+      breadcrumbs={[
+        { name: info.companyName, path: '/' },
+        { name: getFreePageHeading().trim(), path: '/free' }
+      ]}
+      linkGroups={LINK_GROUPS}
+    />
   )
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import clientPromise from '@/lib/mongodb'
-import { getControllerBase } from '@/lib/fleetAds'
+import { getControllerBase } from '@/lib/adFeed'
 import { info } from '@/utils/info'
 
 export const runtime = 'nodejs'
