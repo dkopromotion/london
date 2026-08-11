@@ -4,8 +4,15 @@ import { getFreeProfilesCached } from '@/lib/profiles'
 import DirectoryPage from '@/components/DirectoryPage'
 import { getTotalPages, isAdsOnlyPage, orderProfiles } from '../../../../lib/orderProfiles'
 import { pageMetadata } from '../../../../lib/seo'
-import { getFreeMeta, getFreePageHeading, getFreePageText, info } from '../../../../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../../../utils/landingPages'
+import { getFreePageText, info } from '../../../../utils/info'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../../../../utils/landingPages'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -34,11 +41,12 @@ export async function generateMetadata({ params }) {
   }
 
   const organic = orderProfiles(await getFreeProfilesCached(), { seedKey: FREE_SEED })
-  const meta = getFreeMeta()
-  const title = `${meta.title} – ${info.pageLabel || 'Page'} ${pageNumber}`
-
   return {
-    ...pageMetadata({ title, description: meta.description, path: `/free/page/${pageNumber}` }),
+    ...pageMetadata({
+      title: directoryTitle('free', pageNumber),
+      description: directoryDescription('free', pageNumber),
+      path: `/free/page/${pageNumber}`
+    }),
     robots: isAdsOnlyPage(organic.length, pageNumber)
       ? { index: false, follow: true }
       : { index: true, follow: true }
@@ -57,13 +65,13 @@ export default async function PagedFreeDirectory({ params }) {
     notFound()
   }
 
-  const heading = `${getFreePageHeading().trim()} – ${info.pageLabel || 'Page'} ${pageNumber}`
+  const heading = `${directoryTitleCore('free')} – ${info.pageLabel || 'Page'} ${pageNumber}`
 
   return (
     <DirectoryPage
       heading={heading}
       intro={getFreePageText()}
-      description={getFreeMeta().description}
+      description={directoryDescription('free', pageNumber)}
       organic={organic}
       basePath="/free"
       path={`/free/page/${pageNumber}`}
@@ -72,7 +80,7 @@ export default async function PagedFreeDirectory({ params }) {
       copy={getDirectoryCopy('free')}
       breadcrumbs={[
         { name: info.companyName, path: '/' },
-        { name: getFreePageHeading().trim(), path: '/free' },
+        { name: directoryTitleCore('free'), path: '/free' },
         { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/free/page/${pageNumber}` }
       ]}
       linkGroups={LINK_GROUPS}

@@ -5,16 +5,23 @@ import DirectoryPage from '@/components/DirectoryPage'
 import { orderProfiles } from '../lib/orderProfiles'
 import { pageMetadata } from '../lib/seo'
 import { info } from '../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../utils/landingPages'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../utils/landingPages'
 
 export const revalidate = 3600
 
-const title = "OnlyFans London – Discover London's Top OnlyFans Models"
-const description =
-  "Browse the ultimate list of OnlyFans London models. Find the most popular, unique, and trending OnlyFans creators based in London. Explore profiles, see who's hot, and discover your next favorite London model."
-
 export async function generateMetadata() {
-  return pageMetadata({ title, description, path: '/' })
+  return pageMetadata({
+    title: directoryTitle('home'),
+    description: directoryDescription('home'),
+    path: '/'
+  })
 }
 
 export default async function CountryPage() {
@@ -25,9 +32,9 @@ export default async function CountryPage() {
 
   return (
     <DirectoryPage
-      heading="OnlyFans London Models"
+      heading={directoryTitleCore('home')}
       intro="Explore the most complete overview of OnlyFans London models — free and paid accounts, updated continuously."
-      description={description}
+      description={directoryDescription('home')}
       organic={organic}
       basePath=""
       path="/"

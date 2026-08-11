@@ -5,18 +5,20 @@ import DirectoryPage from '@/components/DirectoryPage'
 import { getTotalPages, isAdsOnlyPage, orderProfiles } from '../../../../lib/orderProfiles'
 import { pageMetadata } from '../../../../lib/seo'
 import { info } from '../../../../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../../../utils/landingPages'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../../../../utils/landingPages'
 
 export const revalidate = 3600
 export const dynamicParams = true
 
 const BEST_SEED = `${info.websiteId}-best`
 
-const now = new Date()
-const month = now.toLocaleString('en-GB', { month: 'long' })
-const year = now.getFullYear()
-const description =
-  'Discover the best OnlyFans accounts in London — the creators drawing the most attention right now, with free and paid subscriptions side by side.'
 
 function parsePage(rawPage) {
   const pageNumber = Number(rawPage)
@@ -40,10 +42,12 @@ export async function generateMetadata({ params }) {
   }
 
   const organic = orderProfiles(await getAllProfilesCached(), { seedKey: BEST_SEED })
-  const title = `Best London OnlyFans Models (Updated ${month} ${year}) – ${info.pageLabel || 'Page'} ${pageNumber}`
-
   return {
-    ...pageMetadata({ title, description, path: `/best/page/${pageNumber}` }),
+    ...pageMetadata({
+      title: directoryTitle('best', pageNumber),
+      description: directoryDescription('best', pageNumber),
+      path: `/best/page/${pageNumber}`
+    }),
     robots: isAdsOnlyPage(organic.length, pageNumber)
       ? { index: false, follow: true }
       : { index: true, follow: true }
@@ -64,9 +68,9 @@ export default async function PagedBest({ params }) {
 
   return (
     <DirectoryPage
-      heading={`Best London OnlyFans Models – ${info.pageLabel || 'Page'} ${pageNumber}`}
+      heading={`${directoryTitleCore('best')} – ${info.pageLabel || 'Page'} ${pageNumber}`}
       intro="More of London's most in-demand creators, with sponsored profiles mixed through the list."
-      description={description}
+      description={directoryDescription('best', pageNumber)}
       organic={organic}
       basePath="/best"
       path={`/best/page/${pageNumber}`}
@@ -75,7 +79,7 @@ export default async function PagedBest({ params }) {
       copy={getDirectoryCopy('best')}
       breadcrumbs={[
         { name: info.companyName, path: '/' },
-        { name: 'Best London OnlyFans Models', path: '/best' },
+        { name: directoryTitleCore('best'), path: '/best' },
         { name: `${info.pageLabel || 'Page'} ${pageNumber}`, path: `/best/page/${pageNumber}` }
       ]}
       linkGroups={LINK_GROUPS}

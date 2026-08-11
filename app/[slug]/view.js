@@ -15,6 +15,8 @@ import {
   getLandingKind,
   getRelatedLandingLinks,
   hashSeed,
+  landingDescription,
+  landingTitle,
   seededShuffle,
   SITE_KEYWORDS
 } from '@/utils/landingPages'
@@ -45,10 +47,13 @@ export async function buildLandingMetadata(slug, page = 1) {
   if (!copy) return {}
 
   const organic = await getLandingProfiles(slug, copy.kind)
-  const title = page > 1 ? `${copy.title} – ${info.pageLabel || 'Page'} ${page}` : copy.title
 
   return {
-    ...pageMetadata({ title, description: copy.description, path: landingPath(slug, page) }),
+    ...pageMetadata({
+      title: landingTitle(slug, page),
+      description: landingDescription(slug, page),
+      path: landingPath(slug, page)
+    }),
     // Past the profile list a page carries sponsored cards only — keep it
     // crawlable (links still count) but out of the index.
     robots: isAdsOnlyPage(organic.length, page)
@@ -73,9 +78,9 @@ export default async function LandingView({ slug, page = 1 }) {
 
   return (
     <DirectoryPage
-      heading={copy.heading}
+      heading={page > 1 ? `${copy.heading} – Page ${page}` : copy.heading}
       intro={copy.intro}
-      description={copy.description}
+      description={landingDescription(slug, page)}
       organic={organic}
       basePath={`/${slug}`}
       path={landingPath(slug, page)}

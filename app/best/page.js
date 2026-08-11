@@ -5,22 +5,25 @@ import DirectoryPage from '@/components/DirectoryPage'
 import { orderProfiles } from '../../lib/orderProfiles'
 import { pageMetadata } from '../../lib/seo'
 import { info } from '../../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../utils/landingPages'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../../utils/landingPages'
 
 export const revalidate = 3600
-
-const now = new Date()
-const month = now.toLocaleString('en-GB', { month: 'long' })
-const year = now.getFullYear()
-
-const title = `Best London OnlyFans Models (Updated ${month} ${year})`
-const description =
-  'Discover the best OnlyFans accounts in London — the creators drawing the most attention right now, with free and paid subscriptions side by side.'
 
 export const BEST_SEED = `${info.websiteId}-best`
 
 export async function generateMetadata() {
-  return pageMetadata({ title, description, path: '/best' })
+  return pageMetadata({
+    title: directoryTitle('best'),
+    description: directoryDescription('best'),
+    path: '/best'
+  })
 }
 
 export default async function BestPage() {
@@ -31,9 +34,9 @@ export default async function BestPage() {
 
   return (
     <DirectoryPage
-      heading="Best London OnlyFans Models"
+      heading={directoryTitleCore('best')}
       intro="The London creators drawing the most attention right now — handpicked from the full directory and refreshed continuously."
-      description={description}
+      description={directoryDescription('best')}
       organic={organic}
       basePath="/best"
       path="/best"
@@ -42,7 +45,7 @@ export default async function BestPage() {
       copy={getDirectoryCopy('best')}
       breadcrumbs={[
         { name: info.companyName, path: '/' },
-        { name: 'Best London OnlyFans Models', path: '/best' }
+        { name: directoryTitleCore('best'), path: '/best' }
       ]}
       linkGroups={LINK_GROUPS}
     />

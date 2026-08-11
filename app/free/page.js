@@ -4,16 +4,26 @@ import { getFreeProfilesCached } from '@/lib/profiles'
 import DirectoryPage from '@/components/DirectoryPage'
 import { orderProfiles } from '../../lib/orderProfiles'
 import { pageMetadata } from '../../lib/seo'
-import { getFreeMeta, getFreePageHeading, getFreePageText, info } from '../../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../utils/landingPages'
+import { getFreePageText, info } from '../../utils/info'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../../utils/landingPages'
 
 export const revalidate = 3600
 
 export const FREE_SEED = `${info.websiteId}-free`
 
 export async function generateMetadata() {
-  const meta = getFreeMeta()
-  return pageMetadata({ title: meta.title, description: meta.description, path: '/free' })
+  return pageMetadata({
+    title: directoryTitle('free'),
+    description: directoryDescription('free'),
+    path: '/free'
+  })
 }
 
 export default async function FreeDirectory() {
@@ -24,9 +34,9 @@ export default async function FreeDirectory() {
 
   return (
     <DirectoryPage
-      heading={getFreePageHeading().trim()}
+      heading={directoryTitleCore('free')}
       intro={getFreePageText()}
-      description={getFreeMeta().description}
+      description={directoryDescription('free')}
       organic={organic}
       basePath="/free"
       path="/free"
@@ -35,7 +45,7 @@ export default async function FreeDirectory() {
       copy={getDirectoryCopy('free')}
       breadcrumbs={[
         { name: info.companyName, path: '/' },
-        { name: getFreePageHeading().trim(), path: '/free' }
+        { name: directoryTitleCore('free'), path: '/free' }
       ]}
       linkGroups={LINK_GROUPS}
     />

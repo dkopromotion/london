@@ -183,6 +183,123 @@ export function seededShuffle(items, seed) {
   return copy
 }
 
+// ── Titles and meta descriptions ────────────────────────────────────────────
+// One house format across the fleet, always ending in the current month:
+//   "Asian OnlyFans Models from London — August 2026"
+//   "London OnlyFans accounts tagged with #cosplay — August 2026"
+// The first form is for categories that read as a description of the creator;
+// everything else is phrased as a tag, which is what those words actually are.
+
+/** Current month and year, appended to every title and description. */
+export const MONTH_YEAR = updated
+
+/** Categories that read naturally as "<Label> OnlyFans Models from <place>". */
+const MODEL_ADJECTIVE_SLUGS = new Set([
+  'blonde',
+  'brunette',
+  'redhead',
+  'ginger',
+  'black-hair',
+  'milf',
+  'mature',
+  'cougar',
+  'teen',
+  'college-girl',
+  'student',
+  'young',
+  'petite',
+  'curvy',
+  'thick',
+  'bbw',
+  'chubby',
+  'fit',
+  'athletic',
+  'busty',
+  'tattooed',
+  'goth',
+  'emo',
+  'alt',
+  'gamer',
+  'egirl',
+  'asian',
+  'latina',
+  'ebony',
+  'indian',
+  'arab',
+  'muslim',
+  'amateur',
+  'trans',
+  'new'
+])
+
+function tagForm(slug) {
+  return `#${String(slug).replace(/-/g, '')}`
+}
+
+/** Title without the date suffix — also used as the page's H1. */
+export function landingTitleCore(slug) {
+  const kind = getLandingKind(slug)
+  const label = formatSlugLabel(slug)
+  if (kind === 'city') {
+    return `OnlyFans Models from ${label}, ${SITE.place}`
+  }
+  if (MODEL_ADJECTIVE_SLUGS.has(slug)) {
+    return `${label} OnlyFans Models from ${SITE.place}`
+  }
+  return `${SITE.place} OnlyFans accounts tagged with ${tagForm(slug)}`
+}
+
+/** Appends "– Page N" (when paginated) and the current month. */
+export function withDate(core, page = 1) {
+  const paged = page > 1 ? `${core} – Page ${page}` : core
+  return `${paged} — ${MONTH_YEAR}`
+}
+
+export function landingTitle(slug, page = 1) {
+  return withDate(landingTitleCore(slug), page)
+}
+
+export function landingDescription(slug, page = 1) {
+  const kind = getLandingKind(slug)
+  const label = formatSlugLabel(slug)
+  const suffix = page > 1 ? ` Page ${page}.` : ''
+
+  if (kind === 'city') {
+    return `OnlyFans models and accounts from ${label}, ${SITE.place} — photos, subscription prices and direct links to every creator's official page. Free and paid accounts, updated ${MONTH_YEAR}.${suffix}`
+  }
+  if (MODEL_ADJECTIVE_SLUGS.has(slug)) {
+    return `Browse ${label} OnlyFans models from ${SITE.place}: photos, subscription prices and direct links to each creator's official page. Free and paid accounts, updated ${MONTH_YEAR}.${suffix}`
+  }
+  return `Every ${SITE.place} OnlyFans account tagged ${tagForm(slug)} in one list — photos, prices and direct links to the creator's official page. Updated ${MONTH_YEAR}.${suffix}`
+}
+
+const DIRECTORY_TITLE_CORES = {
+  home: `OnlyFans Models from ${SITE.place}`,
+  free: `Free OnlyFans Models from ${SITE.place}`,
+  best: `Best OnlyFans Models from ${SITE.place}`,
+  males: `Male OnlyFans Models from ${SITE.place}`
+}
+
+const DIRECTORY_DESCRIPTIONS = {
+  home: `The complete directory of OnlyFans models from ${SITE.place} — photos, subscription prices and direct links to every creator's official page. Free and paid accounts, updated ${MONTH_YEAR}.`,
+  free: `Every ${SITE.place} OnlyFans creator with a free subscription, in one list. Follow for nothing, see how often they post, and pay only for the extras. Updated ${MONTH_YEAR}.`,
+  best: `The most in-demand OnlyFans models from ${SITE.place} right now — photos, prices and direct links, with free and paid accounts side by side. Updated ${MONTH_YEAR}.`,
+  males: `Male OnlyFans creators from ${SITE.place}: fitness, lifestyle, modelling and adult creators with photos, prices and direct links to their official pages. Updated ${MONTH_YEAR}.`
+}
+
+export function directoryTitleCore(kind) {
+  return DIRECTORY_TITLE_CORES[kind] || DIRECTORY_TITLE_CORES.home
+}
+
+export function directoryTitle(kind, page = 1) {
+  return withDate(directoryTitleCore(kind), page)
+}
+
+export function directoryDescription(kind, page = 1) {
+  const base = DIRECTORY_DESCRIPTIONS[kind] || DIRECTORY_DESCRIPTIONS.home
+  return page > 1 ? `${base} Page ${page}.` : base
+}
+
 // ── Long-form copy ──────────────────────────────────────────────────────────
 // Every section is plain server-rendered prose under the cards: what the page
 // covers, how the listings are built, how to use them, and what we don't do.
@@ -190,7 +307,7 @@ export function seededShuffle(items, seed) {
 function cityCopy(slug) {
   const label = formatSlugLabel(slug)
   const seed = hashSeed(slug)
-  const heading = `${label} OnlyFans — Creators in ${label}, ${SITE.place}`
+  const heading = landingTitleCore(slug)
 
   return {
     kind: 'city',
@@ -204,8 +321,8 @@ function cityCopy(slug) {
       ],
       seed
     ),
-    title: `${label} OnlyFans — Creators & Models in ${label}, ${SITE.place} (${updated})`,
-    description: `Browse OnlyFans creators and models around ${label}, ${SITE.place}. Photos, links and free accounts — the full local directory, updated ${updated}.`,
+    title: landingTitle(slug),
+    description: landingDescription(slug),
     sections: [
       {
         heading: `OnlyFans creators in ${label}`,
@@ -292,7 +409,7 @@ function categoryCopy(slug) {
   return {
     kind: 'category',
     label,
-    heading: `${label} OnlyFans ${SITE.place} — ${label} Creators & Models`,
+    heading: landingTitleCore(slug),
     intro: pick(
       [
         `Browse ${lower} OnlyFans creators from ${SITE.place}. Updated ${updated}.`,
@@ -301,8 +418,8 @@ function categoryCopy(slug) {
       ],
       seed
     ),
-    title: `${label} OnlyFans ${SITE.place} — ${label} Accounts & Models (${updated})`,
-    description: `Browse ${lower} OnlyFans creators and models from ${SITE.place}. Photos, prices and direct links — updated ${updated}.`,
+    title: landingTitle(slug),
+    description: landingDescription(slug),
     sections: [
       {
         heading: `${label} OnlyFans creators in ${SITE.place}`,

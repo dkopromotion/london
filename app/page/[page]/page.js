@@ -6,8 +6,15 @@ import { getAllProfilesCached } from '@/lib/profiles'
 import DirectoryPage from '@/components/DirectoryPage'
 import { getTotalPages, isAdsOnlyPage, orderProfiles } from '../../../lib/orderProfiles'
 import { pageMetadata } from '../../../lib/seo'
-import { info, getPageHeading } from '../../../utils/info'
-import { getDirectoryCopy, LINK_GROUPS, SITE_KEYWORDS } from '../../../utils/landingPages'
+import { info } from '../../../utils/info'
+import {
+  directoryDescription,
+  directoryTitle,
+  directoryTitleCore,
+  getDirectoryCopy,
+  LINK_GROUPS,
+  SITE_KEYWORDS
+} from '../../../utils/landingPages'
 
 export const revalidate = 3600
 export const dynamicParams = true
@@ -34,11 +41,13 @@ export async function generateMetadata({ params }) {
   }
 
   const organic = orderProfiles(await getAllProfilesCached(), { seedKey: info.websiteId })
-  const title = `${info.defaultMeta.title} – ${info.pageLabel || 'Page'} ${pageNumber}`
-  const description = `${info.defaultMeta.description} ${info.pageLabel || 'Page'} ${pageNumber}.`
 
   return {
-    ...pageMetadata({ title, description, path: `/page/${pageNumber}` }),
+    ...pageMetadata({
+      title: directoryTitle('home', pageNumber),
+      description: directoryDescription('home', pageNumber),
+      path: `/page/${pageNumber}`
+    }),
     // Past the profile list a page carries sponsored cards only — keep it
     // crawlable (links still count) but out of the index.
     robots: isAdsOnlyPage(organic.length, pageNumber)
@@ -59,13 +68,11 @@ export default async function PagedDirectory({ params }) {
     notFound()
   }
 
-  const heading = `${getPageHeading()} – ${info.pageLabel || 'Page'} ${pageNumber}`
-
   return (
     <DirectoryPage
-      heading={heading}
+      heading={`${directoryTitleCore('home')} – ${info.pageLabel || 'Page'} ${pageNumber}`}
       intro="Keep browsing the London directory — every page mixes local creators with the latest sponsored profiles."
-      description={info.defaultMeta.description}
+      description={directoryDescription('home', pageNumber)}
       organic={organic}
       basePath=""
       path={`/page/${pageNumber}`}
