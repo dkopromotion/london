@@ -2,6 +2,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /go?
 
 # Host
 Host: https://www.london-onlyfans.com

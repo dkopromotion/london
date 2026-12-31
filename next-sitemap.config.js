@@ -11,7 +11,7 @@ module.exports = {
   exclude: ['/api/*', '/page/*', '/free/page/*', '/best/page/*', '/*/page/*'],
   robotsTxtOptions: {
     policies: [
-      { userAgent: '*', allow: '/', disallow: ['/api/'] }
+      { userAgent: '*', allow: '/', disallow: ['/api/', '/go?'] }
     ]
   }
 };

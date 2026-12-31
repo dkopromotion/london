@@ -10,6 +10,7 @@ import JsonLd from './JsonLd'
 import PageCopy, { LinkPills } from './PageCopy'
 import { buildPage, getFallbackAds } from '../lib/orderProfiles'
 import { breadcrumbJsonLd, collectionPageJsonLd, faqJsonLd } from '../lib/structuredData'
+import OnlyTrafficServeRow from '@/components/OnlyTrafficServeRow'
 
 export default async function DirectoryPage({
   heading,
@@ -48,6 +49,8 @@ export default async function DirectoryPage({
         <h1 className="mb-2 text-2xl font-bold">{heading}</h1>
         <p className="mb-4">{intro}</p>
       </div>
+
+      <OnlyTrafficServeRow />
 
       <InstagramProfilesGrid
         profiles={items}
